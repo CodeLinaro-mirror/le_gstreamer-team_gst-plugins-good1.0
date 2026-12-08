@@ -1,3 +1,23 @@
+gst-plugins-good1.0 (1.26.2-1+deb13u3) trixie-security; urgency=medium
+
+  * Non-maintainer upload by the LTS Team.
+  * Cherry-pick upstream security fixes
+    - CVE-2026-111183 (partially fixed in -base1.0)
+    - CVE-2026-119610
+    - CVE-2026-121629
+    - CVE-2026-125041
+    - CVE-2026-17072
+    - CVE-2026-18298
+    - CVE-2026-18299
+    - CVE-2026-18649
+    - CVE-2026-46471
+    - CVE-2026-53705
+    - CVE-2026-73433, CVE-2026-73434, CVE-2026-73471, CVE-2026-73472
+      and CVE-2026-73473
+    - CVE-2026-88914
+
+ -- Andreas Henriksson <andreas@fatal.se>  Tue, 08 Dec 2026 04:56:41 +0100
+
 gst-plugins-good1.0 (1.26.2-1+deb13u2) trixie-security; urgency=medium
 
   * CVE-2026-39043
