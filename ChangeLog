@@ -1,3 +1,720 @@
+=== release 1.28.10 ===
+
+2026-12-10 20:36:20 +0000  Tim-Philipp Müller <tim@centricular.com>
+
+	* gst-plugins-good.doap:
+	* meson.build:
+	  Release 1.28.10
+
+2026-12-09 10:19:59 +0200  Sebastian Dröge <sebastian@centricular.com>
+
+	* gst/equalizer/gstiirequalizer.c:
+	  equalizer: Fix integer overflow when allocating the filter history
+	  Fixes https://gitlab.freedesktop.org/gstreamer/gstreamer/-/work_items/5394
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13449>
+
+2026-12-04 10:59:37 +0200  Sebastian Dröge <sebastian@centricular.com>
+
+	* gst/flv/gstflvdemux.c:
+	  flvdemux: Bound AMF metadata nesting depth
+	  The metadata item parser recurses once per nested AMF object and ECMA
+	  array, so a crafted file could exhaust the stack and crash the process.
+	  Fixes https://gitlab.freedesktop.org/gstreamer/gstreamer/-/work_items/5399
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13438>
+
+2026-11-30 14:03:45 +0200  Sebastian Dröge <sebastian@centricular.com>
+
+	* gst/rtsp/gstrtspsrc.c:
+	  rtspsrc: Don't crash on Digest credentials without params
+	  The params array of a Digest credential was dereferenced
+	  unconditionally, which crashed when it was NULL. Skip the loop in that
+	  case so the element is safe on its own.
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13447>
+
+2026-11-20 00:37:42 +0200  Sebastian Dröge <sebastian@centricular.com>
+
+	* gst/rtp/gstrtpj2kdepay.c:
+	  rtpj2kdepay: Name the no-tile sentinel
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13443>
+
+2026-11-20 00:36:06 +0200  Sebastian Dröge <sebastian@centricular.com>
+
+	* gst/rtp/gstrtpj2kdepay.c:
+	  rtpj2kdepay: Don't read uninitialized marker bytes on short tiles
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13443>
+
+2026-11-20 00:35:06 +0200  Sebastian Dröge <sebastian@centricular.com>
+
+	* gst/rtp/gstrtpj2kdepay.c:
+	  rtpj2kdepay: Don't use the no-mh-id sentinel as an array index
+	  Fixes https://gitlab.freedesktop.org/gstreamer/gstreamer/-/work_items/5349
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13443>
+
+2026-11-18 10:43:22 +0200  Sebastian Dröge <sebastian@centricular.com>
+
+	* gst/rtp/gstrtpmparobustdepay.c:
+	  rtpmparobustdepay: Fix ADU extent comparison against frame size
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13441>
+
+2026-11-18 10:42:50 +0200  Sebastian Dröge <sebastian@centricular.com>
+
+	* gst/rtp/gstrtpmparobustdepay.c:
+	  rtpmparobustdepay: Validate layer and samplerate of ADU MP3 headers
+	  Not doing so can lead to OOB reads or divisions by zero.
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13441>
+
+2026-11-18 10:42:31 +0200  Sebastian Dröge <sebastian@centricular.com>
+
+	* gst/rtp/gstrtpmparobustdepay.c:
+	  rtpmparobustdepay: Reject ADUs shorter than the sync marker
+	  Fixes https://gitlab.freedesktop.org/gstreamer/gstreamer/-/work_items/5348
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13441>
+
+2026-11-10 12:57:17 +0200  Sebastian Dröge <sebastian@centricular.com>
+
+	* gst/isomp4/qtdemux.c:
+	  qtdemux: Fix type confusion in protection scheme info handling
+	  The protection scheme info object of a stream is untyped and its actual
+	  type is only decided by the protection scheme type. When a stream
+	  declared an aavd protection scheme first and a Common Encryption scheme
+	  in a later sample entry, the scheme type from the schema was set before
+	  checking for an already allocated object, so the small aavd object was
+	  reinterpreted as a Common Encryption object. This caused out-of-bounds
+	  reads and writes and frees.
+	  Similarly, auxiliary sample information from moof boxes was parsed
+	  whenever the declared auxiliary information type was cenc, even if the
+	  stream's protection scheme info was of a different type.
+	  Fixes https://gitlab.freedesktop.org/gstreamer/gstreamer/-/work_items/5350
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13437>
+
+2026-12-10 07:40:47 +0100  Xabier Rodriguez Calvar <calvaris@igalia.com>
+
+	* gst/matroska/matroska-demux.c:
+	* tests/check/elements/matroskademux.c:
+	  matroskademux: Ensure segment is sent for TIME after flush
+	  Segment was only sent for BYTES, now it is also sent for TIME after flush.
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13421>
+
+2026-11-18 12:34:20 -0500  Dominique Leroux <dominique.p.leroux@gmail.com>
+
+	* ext/mpg123/gstmpg123audiodec.c:
+	  mpg123audiodec: Fix initialization race condition resulting in a crash on ARM
+	  When multiple mpg123audiodec instances initialize concurrently, simultaneous
+	  calls to mpg123_new will hit an implementation problem where a static setjmp
+	  buffer is used by concurrent calls. This is an ARM-specific code path that causes
+	  occasional crashes in mpg123 1.33.7 (latest current version) but has been
+	  mitigated in 1.33.8 (not yet released). Because we have to keep compatibility
+	  with older libraries and we cannot detect build configurations under which the
+	  mitigation is effective, we have to work around this race condition by
+	  serializing this initialization.
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13241>
+
+2026-11-26 11:20:45 +0100  Piotr Brzeziński <piotr@centricular.com>
+
+	* gst/multifile/gstsplitmuxsink.c:
+	  splitmuxsink: Fix possible hang around EOS with async-finalize=true
+	  With async-finalize=true, the bus handler updates EOS_FROM_US on the old
+	  sink correctly holding the splitmux lock. On the other hand,
+	  start_next_fragment() drops that lock, relinks and then updates
+	  EOS_FROM_US without locking. If both happen to read '1' at the same
+	  time, then they both write '2' and neither removes the old muxer and
+	  sink. Then the bus handler drops the EOS message from the sink and so
+	  GstBin keeps waiting for it forever.
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13222>
+
+2026-11-25 20:44:04 +0100  Piotr Brzeziński <piotr@centricular.com>
+
+	* gst/multifile/gstsplitmuxsink.c:
+	* gst/multifile/gstsplitmuxsink.h:
+	* tests/check/elements/splitmuxsink.c:
+	  splitmuxsink: Account for final buffer duration at EOS
+	  When EOSing, splitmuxsink measured queued time without considering the
+	  duration of the last buffer. This caused a single-frame final GOP that
+	  landed perfectly on max-size-time to not be split into a new fragment.
+	  Same problem was present in the timecode mode.
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13222>
+
+2026-11-25 20:44:03 +0100  Piotr Brzeziński <piotr@centricular.com>
+
+	* gst/multifile/gstsplitmuxsink.c:
+	* tests/check/elements/splitmuxsink.c:
+	  splitmuxsink: Drain all pending GOPs at EOS
+	  Discovered via failing hlsmultivariantsink tests after a videorate fix
+	  made it correctly produce one frame less at EOS.
+	  Pending GOPs were still queued when EOS arrived on the reference pad,
+	  and due to a bug check_completed_gop() only popped the first GOP and
+	  returned, then handle_gathered_gop() also wrongly flipped the input
+	  state back to COLLECTING_GOP_START. In the end this caused all queued
+	  GOPs to be merged into one fragment instead of being split at
+	  max-size-time (2s in that case).
+	  The fix is to save the actual max_out_running_time from the next GOP no
+	  matter if we're at reference EOS or not, and then also simply continue
+	  the loop after popping a GOP from the queue so we can actually drain all
+	  of them. The internal state is instead kept at WAITING_GOP_COLLECT to
+	  keep processing pending GOPs.
+	  There's also a new test reflecting the problematic scenario.
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13222>
+
+2026-11-26 00:49:48 +0100  Piotr Brzeziński <piotr@centricular.com>
+
+	* gst/multifile/gstsplitmuxsink.c:
+	  splitmuxsink: Reset stream context state correctly
+	  Things like EOS flags weren't being reset at all so if splitmuxsink got
+	  reused between pipeline runs, things would break in weird ways. This
+	  happens in existing tests (e.g. reuse_duration). A commit that follows
+	  this one changes behaviour around EOS flags which accidentally broke
+	  that test and exposed the general reset problem here.
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13222>
+
+2026-10-30 11:10:55 -0400  Dominique Leroux <dominique.p.leroux@gmail.com>
+
+	* tests/check/generic/states.c:
+	  tests: states: Improve whitespace handling in element ignore list
+	  The element split was done using space, but the meson-provided value also
+	  includes newlines. The split now tolerates any whitespace.
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13225>
+
+2026-10-30 10:52:37 -0400  Dominique Leroux <dominique.p.leroux@gmail.com>
+
+	* ext/adaptivedemux2/dash/gstmpdparser.c:
+	* tests/check/elements/dash_mpd.c:
+	  mpdparser: Fix null string strdup crash
+	  The parent segment template can omit some optional attributes, in which case
+	  we end up calling xmlMemStrdup with a null string. On macOS 26.5 (at least),
+	  this is mapped to strdup and leads to a crash. Now avoiding the call when the
+	  input string is null.
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13225>
+
+2026-12-08 12:51:56 +0900  Qi Hou <qi.hou@nxp.com>
+
+	* ext/adaptivedemux2/hls/m3u8.c:
+	  hls: fix memory leaks when URI attribute appears multiple times
+	  Free previously allocated strings before overwriting in attribute
+	  parsing loops for EXT-X-KEY, EXT-X-MAP and EXT-X-I-FRAME-STREAM-INF.
+	  Without this, if URI appears more than once in the attribute list,
+	  the previously allocated strings are leaked.
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13405>
+
+2026-12-07 14:19:58 +0900  Qi Hou <qi.hou@nxp.com>
+
+	* gst/rtsp/gstrtspsrc.c:
+	  rtspsrc: fix GString leak in transport string creation
+	  Free the GString result in the no_ports error path of
+	  gst_rtspsrc_create_transports_string() to avoid leaking the
+	  string allocated earlier via g_string_new().
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13405>
+
+2026-12-07 13:34:51 +0900  Qi Hou <qi.hou@nxp.com>
+
+	* gst/multifile/gstimagesequencesrc.c:
+	  imagesequencesrc: fix resource leak on type detection failure
+	  Free filename and buf before returning GST_FLOW_NOT_SUPPORTED
+	  when image type detection fails, to avoid leaking resources
+	  allocated earlier in gst_image_sequence_src_create().
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13404>
+
+2026-12-07 16:15:13 +0900  Qi Hou <qi.hou@nxp.com>
+
+	* ext/libpng/gstpngenc.c:
+	  pngenc: fix resource leak on memory allocation failure
+	  Free row_pointers, unmap the video frame, and destroy the png
+	  write struct before returning when gst_allocator_alloc() fails
+	  in gst_pngenc_handle_frame(). Use goto done for consistent
+	  cleanup flow.
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13402>
+
+2026-12-07 15:28:31 +0900  Qi Hou <qi.hou@nxp.com>
+
+	* gst/rtp/gstrtphdrext-colorspace.c:
+	  rtphdrext-colorspace: fix uninitialized caps_update_needed
+	  Initialize caps_update_needed to FALSE at declaration. The variable
+	  is only set to TRUE conditionally, but always read at the end of
+	  gst_rtp_header_extension_colorspace_read(), leading to use of an
+	  uninitialized value when no colorimetry fields have changed.
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13390>
+
+2026-12-07 14:39:41 +0900  Qi Hou <qi.hou@nxp.com>
+
+	* gst/rtsp/gstrtspsrc.c:
+	  rtspsrc: fix uninitialized variables in SDP MIKEY parsing
+	  Initialize mikey_found and other_keymgmt_found to FALSE alongside
+	  ssrc_found. These variables may be read before being assigned in
+	  the inner loop, leading to undefined behavior.
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13390>
+
+2026-12-07 12:15:10 +0900  Qi Hou <qi.hou@nxp.com>
+
+	* gst/matroska/matroska-read-common.c:
+	  matroska: fix resource leak in parse_header on error paths
+	  Replace direct `return GST_FLOW_ERROR` with `goto exit_error` in
+	  EBMLMAXSIZELENGTH and EBMLMAXIDLENGTH error paths to ensure doctype
+	  is properly freed via the existing cleanup at exit_error label.
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13398>
+
+2026-12-08 12:31:46 +0900  Qi Hou <qi.hou@nxp.com>
+
+	* gst/isomp4/qtdemux.c:
+	  qtdemux: fix resource leaks in uncv parsing error paths
+	  Replace break with goto uncv_done in FOURCC_uncv error paths to
+	  ensure allocated uncC and cmpd structures are properly freed via
+	  the existing cleanup code. Without this, early exits from parsing
+	  failures would leak memory.
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13396>
+
+2026-12-07 14:18:48 +0900  Qi Hou <qi.hou@nxp.com>
+
+	* gst/isomp4/gstqtmux.c:
+	  qtmux: fix resource leaks on moov recovery file setup failure
+	  Free ftyp and prefix in the fail path of moov recovery file
+	  initialization to avoid leaking the allocated AtomFTYP structure
+	  and GstBuffer.
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13396>
+
+2026-12-07 15:22:42 +0900  Qi Hou <qi.hou@nxp.com>
+
+	* gst/rtpmanager/gstrtpjitterbuffer.c:
+	  rtpjitterbuffer: fix uninitialized ssrc and double unmap in RTCP handling
+	  Move the have_sr check before gst_rtcp_buffer_unmap() and the debug
+	  log at the out label. This avoids using uninitialized ssrc when no SR
+	  packet is present, and also prevents double unmapping of the RTCP
+	  buffer.
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13387>
+
+2026-12-07 16:37:46 +0900  Qi Hou <qi.hou@nxp.com>
+
+	* ext/adaptivedemux2/downloadhelper.c:
+	  adaptivedemux2: fix use-after-free in transfer error handling
+	  Consolidate finish_transfer_task() calls after the if/else block
+	  in on_read_ready() and on_file_ready(). Use g_clear_error() instead
+	  of g_error_free() in the cancelled path to safely set error to NULL,
+	  so the subsequent finish_transfer_task() call receives either a
+	  valid error or NULL.
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13386>
+
+2026-12-07 12:04:55 +0900  Qi Hou <qi.hou@nxp.com>
+
+	* gst/rtp/gstrtph265pay.c:
+	  rtph265pay: fix uninitialized variable and incorrect bit operation in AP header
+	  Fix two issues in gst_rtp_h265_pay_send_bundle():
+	  1. Zero-initialize ap_header array to fix uninitialized read when
+	  propagating the F bit via `ap_header[0] |= 0x80`.
+	  2. `(AP_TYPE_ID << 1) | (layer_id & 0x20)` always evaluates to 0x60
+	  because AP_TYPE_ID << 1 already has bit 5 set. Fix by using
+	  `|= (AP_TYPE_ID << 1) | ((layer_id >> 5) & 0x01)` to correctly
+	  place the MSB of layer_id at bit 0 and preserve the F bit.
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13384>
+
+2026-12-07 13:21:23 +0900  Qi Hou <qi.hou@nxp.com>
+
+	* gst/rtpmanager/gstrtpjitterbuffer.c:
+	  rtpjitterbuffer: fix potential integer overflow in sync interval checks
+	  Cast priv->sync_interval to gint64 before multiplying with 1000
+	  to avoid 32-bit overflow, since the result is compared against a
+	  gint64 expression.
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13385>
+
+2026-12-07 12:28:48 +0900  Qi Hou <qi.hou@nxp.com>
+
+	* gst/isomp4/gstqtmux.c:
+	* gst/isomp4/qtdemux.c:
+	  isomp4: fix potential integer overflow in 32-bit arithmetic
+	  Cast operands to guint64 before multiplication to avoid 32-bit
+	  overflow in the following cases:
+	  1. STSC entry sample count calculation in gstqtmux.c
+	  2. Chunk offset accumulation in gstqtmux.c
+	  3. Audio sample offset calculation in qtdemux.c
+	  In all cases, the 32-bit multiplication result is used in a 64-bit
+	  context, but overflow may occur before the widening.
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13385>
+
+2026-12-04 17:24:11 +0530  Sanchayan Maity <sanchayan@centricular.com>
+
+	* gst/rtpmanager/gstrtpjitterbuffer.c:
+	* tests/check/elements/rtpjitterbuffer.c:
+	  rtpjitterbuffer: Wake both timer waiters on flush
+	  Source pad task and the timer thread can both wait on priv->jbuf_timer:
+	  the timer thread in wait_next_timeout() and the streaming thread in the
+	  EOS timer drain in pop_and_push_next().
+	  gst_rtp_jitter_buffer_flush_start() signals this condition. It used
+	  g_cond_signal(), so only one of the two waiters was woken.
+	  If the timer thread got the wakeup it re-entered the wait because
+	  priv->blocked was still TRUE and priv->timer_running was still TRUE.
+	  timer_running is only cleared in the PAUSED->READY handler after the
+	  parent change_state() has deactivated the pads. The streaming thread
+	  kept the source pad stream lock, so parent state change then blocked
+	  forever in gst_pad_stop_task().
+	  Use g_cond_broadcast() so that a flush wakes both waiters, and add a
+	  regression test that parks both threads and performs PAUSED->READY.
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13382>
+
+2026-12-02 18:32:11 +0530  saket0187 <saketmalltheofficial08@gmail.com>
+
+	* ext/libpng/gstpngdec.c:
+	* tests/check/elements/pngdec.c:
+	* tests/check/meson.build:
+	  pngdec: Fix out-of-bounds write when decoding 16-bit colour images
+	  Fixes https://gitlab.freedesktop.org/gstreamer/gstreamer/-/issues/2996
+	  Fixes https://gitlab.freedesktop.org/gstreamer/gstreamer/-/issues/3718
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13323>
+
+2026-11-26 16:35:20 -0300  Darío Clavijo <clavijodario@gmail.com>
+
+	* gst/wavparse/gstwavparse.c:
+	  wavparse: guard against zero-sized and null buffers
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13300>
+
+2026-11-27 10:01:03 +1100  Matthew Waters <matthew@centricular.com>
+
+	* ext/qt6/qt6glrenderer.cc:
+	  qt6glrenderer: iterate the thread local event loop just before stop
+	  Fixes a frequent crash within QUnifiedTimer and QQmlApplicationTimer attempting
+	  to double free on exit due to our use of a QAnimationDriver.  Also seems to fix
+	  some QRhi resource leaks that may be QObject::deleteLater() internally by Qt on
+	  shutdown of the qml scene.
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13286>
+
+2026-11-27 18:17:31 +0100  Jurijs Satcs <jurijs.satcs@veset.tv>
+
+	* tests/check/elements/imagefreeze.c:
+	  imagefreeze: fixed unit test to run under valgrind
+	  This is follow-up to
+	  https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13240
+	  Original unit test fails intermittently under valgrind because its timeouts
+	  are too tight. This caused backport build to fail.
+	  Increased timeout to 10s. No other changes.
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13240>
+
+2026-11-26 17:40:21 +0100  Jurijs Satcs <jurijs.satcs@veset.tv>
+
+	* gst/imagefreeze/gstimagefreeze.c:
+	* tests/check/elements/imagefreeze.c:
+	  imagefreeze: race condition when FLUSH_START or FLUSH_STOP is received
+	  gst_image_freeze_src_loop checks flushing condition in the beginning of the function
+	  under the lock. After that there are two narrow windows when element mutex is unlocked.
+	  If FLUSH_START or START/STOP combination hits the first of these windows (need_segment),
+	  and resets the element, it is possible that gst_util_uint64_scale is called with 0 divider.
+	  If it hits the second window src_loop is left with a stale buffer.
+	  Added checks for self->flushing, self->buffer and self->fps_d when src_loop
+	  reenters the lock in both places.
+	  Test has to rely on intercepting a log message to park src_loop in just the right place to reproduce
+	  the race.
+	  https://gitlab.freedesktop.org/gstreamer/gstreamer/-/work_items/5480
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13240>
+
+2026-11-26 19:47:39 +0100  Edward Hervey <edward@centricular.com>
+
+	* gst/rtp/gstrtpj2kdepay.c:
+	* tests/check/elements/rtpj2k.c:
+	* tests/check/meson.build:
+	  rtpj2kdepay: Bound tile and frame reassembly
+	  RFC 5371 fragment offsets are 24 bits wide and a packet that is not
+	  contiguous with the accumulated bytes clears the pending payload unit,
+	  so a payload unit cannot grow past 16 MiB. Tiles assemble payload
+	  units and frames assemble tiles, and a sender can keep the chain open
+	  while re-anchoring its offsets, so neither loop is bounded by the
+	  offsets alone. Drop a tile or a frame that has assembled more than
+	  32 MiB without completing.
+	  The last main header id was initialised to 0, so a stream whose first
+	  main header does not use id 0 was rejected as mismatched from its very
+	  first packet. Initialise the tracker to none in init and reset.
+	  Cover the bound and the id fix with a new test suite.
+	  Fixes: https://gitlab.freedesktop.org/gstreamer/gstreamer/-/work_items/5359
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13253>
+
+2026-11-26 19:47:39 +0100  Edward Hervey <edward@centricular.com>
+
+	* gst/rtp/gstrtph263pdepay.c:
+	* tests/check/elements/rtph263.c:
+	  rtph263pdepay: Bound frame reassembly
+	  A fragmented frame is delimited only by the RTP marker bit, so a sender
+	  that never sets it can grow the depayloader's adapter without limit.
+	  Drop a frame that has assembled more than 32 MiB without completing,
+	  and wait for the next picture start. The bound is a robustness limit
+	  fixed at compile time; real frames stay far below it.
+	  Fixes: https://gitlab.freedesktop.org/gstreamer/gstreamer/-/work_items/5359
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13253>
+
+2026-11-26 19:47:38 +0100  Edward Hervey <edward@centricular.com>
+
+	* gst/rtp/gstrtpjpegdepay.c:
+	* tests/check/elements/rtpjpeg.c:
+	  rtpjpegdepay: Bound frame reassembly
+	  RFC 2435 bounds the fragment offset to 24 bits, which bounds a
+	  well-formed frame at just over 16 MiB, but reassembly was not bounded
+	  against a sender ignoring it. Drop a frame that has assembled more
+	  than 16 MiB without its marker bit, and resume at the next fragment
+	  offset of zero.
+	  Fixes: https://gitlab.freedesktop.org/gstreamer/gstreamer/-/work_items/5359
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13253>
+
+2026-11-26 19:47:17 +0100  Edward Hervey <edward@centricular.com>
+
+	* gst/rtp/gstrtpmp4gdepay.c:
+	* gst/rtp/gstrtpmp4gdepay.h:
+	* tests/check/elements/rtpmp4g.c:
+	* tests/check/meson.build:
+	  rtpmp4gdepay: Bound access-unit and reorder-queue growth
+	  An access unit grows as fragments arrive and is bounded only by the AU
+	  size field in the stream, and the reorder queue holds whole access
+	  units until their turn. Neither was bounded, so a sender could grow
+	  either without limit. Bound the access-unit accumulator and the reorder
+	  queue at a robustness limit fixed at compile time; the reorder bound
+	  applies to the queue as a whole. Also free the reorder queue and the
+	  output list on finalize, which leaked.
+	  Fixes: https://gitlab.freedesktop.org/gstreamer/gstreamer/-/work_items/5359
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13253>
+
+2026-11-26 19:45:17 +0100  Edward Hervey <edward@centricular.com>
+
+	* gst/rtp/gstrtptheoradepay.c:
+	* gst/rtp/gstrtpvorbisdepay.c:
+	* tests/check/elements/rtpxiph.c:
+	  rtptheoradepay, rtpvorbisdepay: Bound frame reassembly
+	  A fragmented data group is bounded by nothing but its end flag: the
+	  subpacket length fields do not limit the number of subpackets, so a
+	  sender that never ends the group can grow the depayloader's adapter
+	  without limit. Drop a group that has assembled more than the limit
+	  without its end flag, and resume with the next group start. The limits
+	  are robustness bounds fixed at compile time: 32 MiB for Theora, whose
+	  headers can be delivered in band, and 64 KiB for Vorbis, which
+	  negotiates its configuration in the caps and assembles only audio
+	  frames.
+	  Fixes: https://gitlab.freedesktop.org/gstreamer/gstreamer/-/work_items/5359
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13253>
+
+2026-11-26 19:45:17 +0100  Edward Hervey <edward@centricular.com>
+
+	* gst/rtp/gstrtpvp9depay.c:
+	* tests/check/elements/rtpvp9.c:
+	  rtpvp9depay: Bound picture reassembly
+	  A picture is delimited only by the RTP marker bit, so a sender that
+	  never sets it can grow the depayloader's adapter without limit. Drop a
+	  picture that has assembled more than 32 MiB without completing, and
+	  resume with the next picture start. The bound is a robustness limit
+	  fixed at compile time; real pictures stay far below it.
+	  Fixes: https://gitlab.freedesktop.org/gstreamer/gstreamer/-/work_items/5359
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13253>
+
+2026-11-26 19:45:16 +0100  Edward Hervey <edward@centricular.com>
+
+	* gst/rtp/gstrtpvp8depay.c:
+	* tests/check/elements/rtpvp8.c:
+	  rtpvp8depay: Bound frame reassembly
+	  A frame is delimited only by the RTP marker bit, so a sender that never
+	  sets it can grow the depayloader's adapter without limit. Drop a frame
+	  that has assembled more than 32 MiB without completing, and resume with
+	  the next frame start. The bound is a robustness limit fixed at compile
+	  time; real frames stay far below it.
+	  Fixes: https://gitlab.freedesktop.org/gstreamer/gstreamer/-/work_items/5359
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13253>
+
+2026-11-24 16:35:49 +0100  Knard <knard@knard.org>
+
+	* ext/qt6/qt6glrenderer.cc:
+	* ext/qt6/qt6glrenderer.h:
+	  qml6: fix crash on the GL thread when a monitor is removed
+	  QQuickRenderControl::initialize() creates Qt Quick's QRhi and, for
+	  OpenGL, a fallback QOffscreenSurface on the calling thread, which is
+	  GStreamer's GL thread here. That surface then belongs to the GL thread:
+	  when a monitor is removed, its QScreen is deleted on the GUI thread and
+	  the surface's queued reaction runs later on the GL thread, from the
+	  renderer's event processing, and crashes in QOffscreenSurface::setScreen()
+	  on the freed screen. Qt documents that QSurface subclasses can often be
+	  created on the GUI thread only.
+	  With Qt 6.6 and later, create the QRhi ourselves, importing the wrapped
+	  QOpenGLContext, with a QOffscreenSurface (created on the GUI thread) as
+	  its fallback surface, and give it to Qt Quick with
+	  QQuickGraphicsDevice::fromRhi(). Qt Quick then creates no surface. As Qt
+	  Quick does not own that QRhi, release it, and the context it leaves
+	  current, in stopAfterGL(). The backing surface is closed by Qt when the
+	  application quits, but not a QOffscreenSurface. The fallback surface is
+	  still usable if the pipeline end after the Qt application has quit (e.g.
+	  qmloverlay example).
+	  Fixes #5471
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13237>
+
+2026-11-09 18:31:39 -0500  Dominique Leroux <dominique.p.leroux@gmail.com>
+
+	* gst/matroska/matroska-ids.c:
+	* tests/check/elements/matroskademux.c:
+	  matroskademux: Repair empty FLAC metadata blocks at the end of CodecPrivate
+	  A recent fix (a75bd8187bb7) to avoid OOB read during metadata block parsing has
+	  changed a loop condition that disabled detection of empty (4-byte) metadata
+	  blocks at the end of CodecPrivate. These FLAC codec data blocks (e.g. SEEKTABLE
+	  with no entries) only have 4 bytes:
+	  - endflag:        1 bit
+	  - type:           7 bits
+	  - payload length: 3 bytes
+	  Consequently, the rest of the audio track was demuxed but flacparse interpreted
+	  the audio buffers as metadata. Parsing ultimately failed with "No valid frames
+	  found before end of stream" because the metadata block carrying the end flag was
+	  dropped.
+	  So we're retaining the fix that avoided the OOB read, but are restoring a loop
+	  condition that causes empty metadata blocks to no longer be ignored when they're
+	  at the end of CodecPrivate.
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13234>
+
+2026-11-26 09:16:16 +0000  Erik Fröbrant <erikto@axis.com>
+
+	* ext/adaptivedemux2/gstadaptivedemux.c:
+	  adaptivedemux2: Fix leak of the origin URI for http-headers events
+	  gst_structure_get() with G_TYPE_STRING returns a copy that the caller
+	  has to free, but the "redirection-uri" and "uri" strings read in
+	  gst_adaptive_demux_sink_event() were never freed. This leaked one URI
+	  string for every http-headers event received from souphttpsrc.
+	  The URI is only used while the event is handled, and the event keeps
+	  the structure alive, so use gst_structure_get_string() and borrow the
+	  pointer instead of copying it.
+	  Fixes a leak introduced by "adaptivedemux2: Use a SoupCookieJar and
+	  keep track of cookie origins correctly" (8f2a337bf7 on 1.28,
+	  0fcb93a087 on main).
+	  Fixes #5479
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13220>
+
+2026-11-24 20:05:36 +0200  Sebastian Dröge <sebastian@centricular.com>
+
+	* gst/rtp/gstrtpceltpay.c:
+	  rtpceltpay: error out if anyone tries to use this element
+	  Forbid use of this element and comment out all processing code.
+	  This does the same for the payloader as
+	  https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/12039
+	  did for the depayloader.
+	  There is no plausible reason this code should ever be executed in 2026
+	  seeing that this was an experimental audio codec that never really gained
+	  adoption and was superseded by (and included in) Opus more than a decade
+	  ago. There are no decoders or encoders in GStreamer for this, and the
+	  RTP mapping RFC never made it out of draft state either.
+	  We post an error message in the state change function, so this processing
+	  function should never be reached, we just ifdef the code out for clarity.
+	  If anyone actually does have a legitimate need for this and can provide
+	  sample streams, we will happily implement a payloader in Rust.
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13195>
+
+2026-11-24 12:34:37 +0530  sai pranav <rajasaipranav0@gmail.com>
+
+	* gst/rtp/gstrtptheoradepay.c:
+	* gst/rtp/gstrtpvorbisdepay.c:
+	* tests/check/elements/rtpxiph.c:
+	* tests/check/meson.build:
+	  rtpvorbisdepay, rtptheoradepay: drop fragments too short for the length field
+	  Fragmented packets (F != 0) skip a 4 byte header and a 2 byte length, but
+	  only 4 bytes of payload were required. A 4 or 5 byte fragment made
+	  gst_rtp_buffer_get_payload_subbuffer() warn and return NULL, which was then
+	  pushed into the adapter. Require 6 bytes for fragments and drop shorter ones.
+	  Add a unit test covering both depayloaders.
+	  Fragmented RTP packets (F != 0) skip 6 bytes, but the depayloaders only
+	  validate a 4-byte minimum. This allows 4–5 byte fragments through,
+	  causing gst_rtp_buffer_get_payload_subbuffer() to return NULL, which is
+	  then used downstream. The fix adds a conditional 6-byte length check for
+	  fragmented packets in both Vorbis and Theora depayloaders, with
+	  regression tests in rtpxiph.c.
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13193>
+
+2026-03-29 20:46:45 +0300  Pavel Guzenfeld <pavelguzenfeld@gmail.com>
+
+	* sys/v4l2/gstv4l2videoenc.c:
+	  v4l2videoenc: make output state caps writable before modification
+	  gst_v4l2_video_enc_negotiate() modifies the output state caps to add
+	  profile and level, but the caps may not be writable if downstream
+	  holds a reference. Call gst_caps_make_writable() first.
+	  Fixes: #4737
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13140>
+
+2026-11-18 17:10:04 +0530  Sanchayan Maity <sanchayan@centricular.com>
+
+	* gst/multifile/gstsplitmuxsink.c:
+	  splitmuxsink: Fix clock time validity check
+	  out_running_time_end is a GstClockTimeDiff which should be checked with
+	  STIME_IS_VALID.
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13135>
+
+2026-11-18 17:08:40 +0530  Sanchayan Maity <sanchayan@centricular.com>
+
+	* gst/multifile/gstsplitmuxsink.c:
+	* tests/check/elements/splitmuxsink.c:
+	  splitmuxsink: Fix missing reset of fragment end
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13135>
+
+2026-11-18 17:06:38 +0530  Sanchayan Maity <sanchayan@centricular.com>
+
+	* gst/multifile/gstsplitmuxsink.c:
+	* gst/multifile/gstsplitmuxsink.h:
+	* tests/check/elements/splitmuxsink.c:
+	  splitmuxsink: Provide a reference duration
+	  splitmuxsink when used by a HLS sink should provide a duration which can
+	  be used for media segment based on the reference stream.
+	  Right now fragment-duration is calculated from the end time of the longest
+	  stream. RFC 8216 is not specific about duration of media segment. However,
+	  the more recent draft draft-pantos-hls-rfc8216bis-22.txt, states
+	  The duration of each Media Segment is indicated in the Media Playlist by its
+	  EXTINF tag (Section 4.4.4.1). The value is the total presentation duration
+	  of samples in the segment if the segment contains a single media type. In the
+	  case of multiple media types, use values for a single media type, preferring
+	  video media over audio over subtitles.
+	  Introduce a new reference-duration field which provides this in the fragment
+	  message to avoid changing the existing default behaviour.
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13135>
+
+2026-11-06 13:01:25 +0000  Tim-Philipp Müller <tim@centricular.com>
+
+	* meson.build:
+	  Back to development after 1.28.9
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13013>
+
+2026-11-13 11:14:13 +0200  Sebastian Dröge <sebastian@centricular.com>
+
+	* gst/xingmux/gstxingmux.c:
+	* gst/xingmux/gstxingmux.h:
+	  xingmux: Fix seek truncation because of integer overflow with > 8MiB files
+	  Also remove an unused struct field and fix another similar overflow.
+	  Fixes https://gitlab.freedesktop.org/gstreamer/gstreamer/-/work_items/5427
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13075>
+
+2026-11-09 16:40:30 +0100  Piotr Brzeziński <piotr@centricular.com>
+
+	* gst/videofilter/gstvideoflip.c:
+	* tests/check/elements/videoflip.c:
+	  videoflip: Fix passthrough not working by default
+	  A long time ago proposed_method was added and accidentally broke the way
+	  set_method() would set videoflip to passthrough upon startup with
+	  IDENTITY set. That meant we would always copy frames even though they
+	  were never modified, unless the method got changed to something else and
+	  then back to IDENTITY.
+	  Fixed by making proposed_method AUTO by default so that it triggers the
+	  old path in set_method() and sets passthrough accordingly on the first
+	  run.
+	  Regressed in db15ec9286
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13028>
+
+2026-11-04 17:03:57 +0200  Sebastian Dröge <sebastian@centricular.com>
+
+	* ext/adaptivedemux2/downloadrequest.c:
+	* ext/adaptivedemux2/downloadrequest.h:
+	* ext/adaptivedemux2/gstadaptivedemux-period.c:
+	* ext/adaptivedemux2/gstadaptivedemux-track.c:
+	* ext/adaptivedemux2/gstadaptivedemux.h:
+	* ext/adaptivedemux2/gstadaptivedemuxutils.c:
+	* ext/adaptivedemux2/hls/m3u8.c:
+	* ext/adaptivedemux2/hls/m3u8.h:
+	* ext/jack/gstjackaudioclient.c:
+	* gst/isomp4/qtdemux.c:
+	* gst/isomp4/qtdemux.h:
+	* gst/udp/gstmultiudpsink.c:
+	* gst/udp/gstmultiudpsink.h:
+	  good: Use glib refcounting for internal refcounts
+	  Use gatomicrefcount and g_atomic_ref_count_inc()/dec() for the
+	  refcounts of GstAdaptiveDemux clocks, loops, periods, and tracks,
+	  download requests, qtdemux streams, and the m3u8 parser objects to
+	  get GLib's reference count saturation handling instead of silently
+	  wrapping around.
+	  The mutex-protected GstUDPClient and GstJackAudioConnection
+	  refcounts use the non-atomic grefcount and g_ref_count_inc()/dec()
+	  API. Also make the GstM3U8InitFile refcount signed and drop the
+	  manual refcount lower-bound checks that are compiled out in release
+	  builds.
+	  (cherry picked from commit 522d6f6145a42b736298f951395d35e266beb6bd)
+	  Part-of: <https://gitlab.freedesktop.org/gstreamer/gstreamer/-/merge_requests/13016>
+
 === release 1.28.9 ===
 
 2026-11-06 12:54:37 +0000  Tim-Philipp Müller <tim@centricular.com>

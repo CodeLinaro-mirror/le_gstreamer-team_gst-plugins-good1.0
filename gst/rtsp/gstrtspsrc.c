@@ -7005,7 +7005,7 @@ gst_rtspsrc_parse_auth_hdr (GstRTSPMessage * response,
       gst_rtsp_connection_clear_auth_params (conn);
       *stale = FALSE;
 
-      while (*param) {
+      while (param && *param) {
         if (strcmp ((*param)->name, "stale") == 0
             && g_ascii_strcasecmp ((*param)->value, "TRUE") == 0)
           *stale = TRUE;
@@ -7690,6 +7690,7 @@ failed:
 no_ports:
   {
     GST_ERROR ("no more ports available");
+    g_string_free (result, TRUE);
     return GST_RTSP_ERROR;
   }
 }
@@ -8901,7 +8902,8 @@ gst_rtspsrc_open_from_sdp (GstRTSPSrc * src, GstSDPMessage * sdp,
     for (i = 0; i < len; i++) {
       guint32 ssrc = 0;
       guint j, jlen, mikey_id = 0;
-      gboolean mikey_found, other_keymgmt_found, ssrc_found = FALSE;
+      gboolean mikey_found = FALSE, other_keymgmt_found = FALSE;
+      gboolean ssrc_found = FALSE;
 
       const GstSDPMedia *media = gst_sdp_message_get_media (sdp, i);
 
