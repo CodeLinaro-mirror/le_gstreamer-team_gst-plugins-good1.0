@@ -1,3 +1,9 @@
+gst-plugins-good1.0 (1.28.10-1+qcom1) forky; urgency=medium
+
+  * qcom patched version for 1.28.10
+
+ -- Bala Sai Kosuri <bkosuri@qti.qualcomm.com>  Wed, 16 Dec 2026 22:00:55 -0800
+
 gst-plugins-good1.0 (1.28.10-1) unstable; urgency=medium
 
   * New upstream version 1.28.10
