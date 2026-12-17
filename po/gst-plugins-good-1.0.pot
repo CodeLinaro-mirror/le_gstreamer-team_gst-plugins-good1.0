@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: gst-plugins-good-1.28.9\n"
+"Project-Id-Version: gst-plugins-good-1.28.10\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-06 12:54+0000\n"
+"POT-Creation-Date: 2026-12-10 20:36+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -99,49 +99,49 @@ msgstr ""
 msgid "This file contains no playable streams."
 msgstr ""
 
-#: gst/isomp4/qtdemux.c:567 gst/isomp4/qtdemux.c:8355 gst/isomp4/qtdemux.c:8424
-#: gst/isomp4/qtdemux.c:8743 gst/isomp4/qtdemux.c:10331
+#: gst/isomp4/qtdemux.c:567 gst/isomp4/qtdemux.c:8387 gst/isomp4/qtdemux.c:8456
+#: gst/isomp4/qtdemux.c:8775 gst/isomp4/qtdemux.c:10363
 msgid "This file is invalid and cannot be played."
 msgstr ""
 
-#: gst/isomp4/qtdemux.c:3113
+#: gst/isomp4/qtdemux.c:3135
 msgid "Cannot play stream because it is encrypted with PlayReady DRM."
 msgstr ""
 
-#: gst/isomp4/qtdemux.c:4815 gst/isomp4/qtdemux.c:9710
-#: gst/isomp4/qtdemux.c:9717 gst/isomp4/qtdemux.c:11064
-#: gst/isomp4/qtdemux.c:11509 gst/isomp4/qtdemux.c:11516
-#: gst/isomp4/qtdemux.c:17693
+#: gst/isomp4/qtdemux.c:4846 gst/isomp4/qtdemux.c:9742
+#: gst/isomp4/qtdemux.c:9749 gst/isomp4/qtdemux.c:11096
+#: gst/isomp4/qtdemux.c:11541 gst/isomp4/qtdemux.c:11548
+#: gst/isomp4/qtdemux.c:17735
 msgid "This file is corrupt and cannot be played."
 msgstr ""
 
-#: gst/isomp4/qtdemux.c:5057
+#: gst/isomp4/qtdemux.c:5088
 msgid "Invalid atom size."
 msgstr ""
 
-#: gst/isomp4/qtdemux.c:5110 gst/isomp4/qtdemux.c:5117
+#: gst/isomp4/qtdemux.c:5141 gst/isomp4/qtdemux.c:5148
 msgid "Cannot query file size"
 msgstr ""
 
-#: gst/isomp4/qtdemux.c:5126
+#: gst/isomp4/qtdemux.c:5157
 msgid "Cannot demux file"
 msgstr ""
 
-#: gst/isomp4/qtdemux.c:5166
+#: gst/isomp4/qtdemux.c:5197
 msgid "This file is incomplete and cannot be played."
 msgstr ""
 
-#: gst/isomp4/qtdemux.c:15326
+#: gst/isomp4/qtdemux.c:15368
 msgid "The video in this file might not play correctly."
 msgstr ""
 
-#: gst/rtsp/gstrtspsrc.c:8477
+#: gst/rtsp/gstrtspsrc.c:8478
 msgid ""
 "No supported stream was found. You might need to install a GStreamer RTSP "
 "extension plugin for Real media streams."
 msgstr ""
 
-#: gst/rtsp/gstrtspsrc.c:8482
+#: gst/rtsp/gstrtspsrc.c:8483
 msgid ""
 "No supported stream was found. You might need to allow more transport "
 "protocols or may otherwise be missing the right GStreamer RTSP extension "
@@ -349,7 +349,7 @@ msgid "Failed to allocated required memory."
 msgstr ""
 
 #: sys/v4l2/gstv4l2src.c:958 sys/v4l2/gstv4l2videodec.c:574
-#: sys/v4l2/gstv4l2videodec.c:1129 sys/v4l2/gstv4l2videoenc.c:875
+#: sys/v4l2/gstv4l2videodec.c:1129 sys/v4l2/gstv4l2videoenc.c:876
 msgid "Failed to allocate required memory."
 msgstr ""
 
@@ -372,7 +372,7 @@ msgstr ""
 msgid "Failed to start decoding thread."
 msgstr ""
 
-#: sys/v4l2/gstv4l2videodec.c:1150 sys/v4l2/gstv4l2videoenc.c:895
+#: sys/v4l2/gstv4l2videodec.c:1150 sys/v4l2/gstv4l2videoenc.c:896
 msgid "Failed to process frame."
 msgstr ""
 
@@ -386,11 +386,11 @@ msgstr ""
 msgid "Encoder on device %s has no supported input format"
 msgstr ""
 
-#: sys/v4l2/gstv4l2videoenc.c:841
+#: sys/v4l2/gstv4l2videoenc.c:842
 msgid "Failed to force keyframe."
 msgstr ""
 
-#: sys/v4l2/gstv4l2videoenc.c:888
+#: sys/v4l2/gstv4l2videoenc.c:889
 msgid "Failed to start encoding thread."
 msgstr ""
 
